@@ -47,10 +47,14 @@ public class GeneratedArtImporter : AssetPostprocessor {
     };
     private static readonly Dictionary<string, Vector4> SingleBorders = new() {
         { "Panel", new Vector4(8, 8, 8, 8) },
+        { "BoardFrame", Vector4.one * 14 }, // igual a BORDER em Tools/art/board.py
     };
 
     private static bool IsCharacter(string path) =>
         (path.StartsWith(CharactersRoot) || path.StartsWith(BoardRoot)) && path.EndsWith(".png");
+    // Imagens únicas do tabuleiro (não são folhas de quadros de 32): sem isto viravam um recorte 32x32.
+    private static readonly HashSet<string> BoardSingles = new() { "BoardFrame", "ClueBadge" };
+
     private static bool IsUI(string path) => path.StartsWith(UIRoot) && path.EndsWith(".png");
 
     private void OnPreprocessTexture() {
@@ -72,7 +76,7 @@ public class GeneratedArtImporter : AssetPostprocessor {
         if (inputIcons) {
             importer.spritePixelsPerUnit = InputIconSize;
             SliceInputIcons(importer);
-        } else if (IsCharacter(assetPath)) {
+        } else if (IsCharacter(assetPath) && !BoardSingles.Contains(name)) {
             Slice(importer, name, CharacterFrame, CharacterFrame, Vector4.zero);
         } else if (UISheets.TryGetValue(name, out var sheet)) {
             Slice(importer, name, sheet.w, sheet.h, sheet.border);

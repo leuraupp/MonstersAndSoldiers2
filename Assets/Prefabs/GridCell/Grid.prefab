@@ -137,6 +137,8 @@ MonoBehaviour:
   clueOverColor: {r: 1, g: 0.35, b: 0.35, a: 1}
   clueFlashColor: {r: 0.9, g: 0.15, b: 0.15, a: 1}
   clueSortingOrder: 5
+  clueBadge: {fileID: 21300000, guid: 7e108995d5d446f4e90475b1ddacf72c, type: 3}
+  clueBadgeScale: 0.72
 --- !u!1 &8453620848513202888
 GameObject:
   m_ObjectHideFlags: 0
@@ -218,7 +220,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1650656714, guid: eef636a56e4cdc547a54a399858822dc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eef636a56e4cdc547a54a399858822dc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

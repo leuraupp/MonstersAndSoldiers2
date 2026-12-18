@@ -45,7 +45,13 @@ public static class Phase4Setup {
 
     private const string GridPrefabPath = "Assets/Prefabs/GridCell/Grid.prefab";
     private const string BoardFramePath = "Assets/Art/Board/Original/BoardFrame.png";
-    private const int BoardFrameBorder = 10; // igual a BORDER em Tools/art/board.py
+    private const int BoardFrameBorder = 14; // igual a BORDER em Tools/art/board.py
+    private const string ClueBadgePath = "Assets/Art/Board/Original/ClueBadge.png";
+
+    [MenuItem("Tools/Phase 4/Apply Board Frame (madeira)")]
+    private static void ApplyBoardFrameFromMenu() => Debug.Log(ApplyBoardFrame());
+
+    public static void ApplyBoardFrameBatch() => Debug.Log(ApplyBoardFrame());
 
     /// <summary>Moldura gerada por Tools/art/board.py no lugar do recorte do pacote de UI de terceiros.</summary>
     public static string ApplyBoardFrame() {
@@ -67,6 +73,7 @@ public static class Phase4Setup {
         importer.SaveAndReimport();
 
         var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BoardFramePath);
+        Sprite badge = ImportClueBadge();
         GameObject grid = PrefabUtility.LoadPrefabContents(GridPrefabPath);
         Transform bg = grid.transform.Find("BG");
         bg.localScale = Vector3.one; // a GridView ajusta o tamanho pelo SpriteRenderer.size
@@ -78,10 +85,25 @@ public static class Phase4Setup {
 
         var view = new SerializedObject(grid.GetComponent<GridView>());
         view.FindProperty("boardFrame").objectReferenceValue = frame;
+        view.FindProperty("clueBadge").objectReferenceValue = badge;
         view.ApplyModifiedPropertiesWithoutUndo();
         PrefabUtility.SaveAsPrefabAsset(grid, GridPrefabPath);
         PrefabUtility.UnloadPrefabContents(grid);
-        return "Moldura do tabuleiro trocada pelo BoardFrame.png (9-slice, Tiled).";
+        return "Moldura de madeira (BoardFrame.png, 9-slice Tiled) e plaquinhas das pistas (ClueBadge.png) aplicadas no Grid.prefab.";
+    }
+
+    /// <summary>Plaquinha atrás das pistas, gerada por Tools/art/board.py.</summary>
+    private static Sprite ImportClueBadge() {
+        AssetDatabase.ImportAsset(ClueBadgePath, ImportAssetOptions.ForceSynchronousImport);
+        if (!(AssetImporter.GetAtPath(ClueBadgePath) is TextureImporter importer)) return null;
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 32;
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.mipmapEnabled = false;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(ClueBadgePath);
     }
 
     /// <summary>Botão Atacar com a arte gerada (Button_Atacar, 3 estados) e menor que o antigo.</summary>

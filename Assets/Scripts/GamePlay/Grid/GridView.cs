@@ -31,6 +31,10 @@ public class GridView : MonoBehaviour {
     [SerializeField] private Color clueOverColor = new Color(1f, 0.35f, 0.35f);
     [SerializeField] private Color clueFlashColor = new Color(0.9f, 0.15f, 0.15f);
     [SerializeField] private int clueSortingOrder = 5;
+    [Tooltip("Plaquinha desenhada atrás de cada pista (opcional)")]
+    [SerializeField] private Sprite clueBadge;
+    [Tooltip("Largura da plaquinha em relação à casa")]
+    [SerializeField] private float clueBadgeScale = 0.72f;
 
     public BoardModel Board { get; private set; }
 
@@ -213,9 +217,21 @@ public class GridView : MonoBehaviour {
         label.enableAutoSizing = true;
         label.fontSizeMin = 1f;
         label.fontSizeMax = 20f;
-        label.rectTransform.sizeDelta = new Vector2(cellSize, cellSize) / Mathf.Max(0.0001f, gridParent.lossyScale.x);
+        float parentScale = Mathf.Max(0.0001f, gridParent.lossyScale.x);
+        float labelSize = clueBadge != null ? cellSize * clueBadgeScale * 0.8f : cellSize;
+        label.rectTransform.sizeDelta = new Vector2(labelSize, labelSize) / parentScale;
         label.sortingLayerID = cells[0, 0].SortingLayerID;
         label.sortingOrder = clueSortingOrder;
+
+        if (clueBadge != null) {
+            var badge = new GameObject("Badge").AddComponent<SpriteRenderer>();
+            badge.transform.SetParent(go.transform, false);
+            badge.sprite = clueBadge;
+            badge.sortingLayerID = label.sortingLayerID;
+            badge.sortingOrder = clueSortingOrder - 1;
+            float spriteWidth = Mathf.Max(0.0001f, clueBadge.bounds.size.x);
+            badge.transform.localScale = Vector3.one * (cellSize * clueBadgeScale / (spriteWidth * parentScale));
+        }
 
         go.transform.localScale = new Vector3(0, 0, 1);
         go.transform.DOScale(1f, 0.2f).SetDelay(delay).SetLink(go);
@@ -243,6 +259,8 @@ public class GridView : MonoBehaviour {
         TextMeshPro label = labels[index];
         DOTween.Kill(label);
         label.color = ClueColor(count, clues[index]);
+        var badge = label.GetComponentInChildren<SpriteRenderer>();
+        if (badge != null) badge.color = new Color(1f, 1f, 1f, count == clues[index] ? 0.55f : 1f); // apaga junto com o número
     }
 
     private void FlashClue(TextMeshPro[] labels, int index, int count, IReadOnlyList<int> clues) {
